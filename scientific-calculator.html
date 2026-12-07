@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b3f">
+  <title>Scientific Calculator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #102b3f;
+      --muted: #647481;
+      --brand: #126b68;
+      --paper: #f2f5f4;
+      --key: #fff;
+      --key-alt: #e5eeec;
+      --shadow: 0 22px 60px rgba(16, 43, 63, .14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 15% 10%, #dcebe6, transparent 32%), var(--paper);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    .calculator {
+      width: min(440px, 100%);
+      padding: 22px;
+      border: 1px solid rgba(16, 43, 63, .08);
+      border-radius: 26px;
+      background: #fbfcfb;
+      box-shadow: var(--shadow);
+    }
+    .heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 2px 16px; }
+    h1 { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }
+    .mode {
+      min-width: 62px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--key-alt);
+      color: var(--brand);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .screen {
+      min-height: 116px;
+      margin-bottom: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      overflow: hidden;
+      border-radius: 17px;
+      background: var(--ink);
+      color: white;
+    }
+    .expression { width: 100%; min-height: 28px; overflow-x: auto; color: #b8d3d0; font-size: 1rem; text-align: right; white-space: nowrap; }
+    .result { width: 100%; overflow-x: auto; font-size: clamp(1.8rem, 9vw, 2.5rem); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+    button.key {
+      min-width: 0;
+      min-height: 54px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--key);
+      box-shadow: 0 2px 7px rgba(16, 43, 63, .07);
+      color: var(--ink);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform .08s ease, background .15s ease;
+    }
+    button.key:hover { background: #eef4f2; }
+    button.key:active { transform: scale(.95); }
+    button.key:focus-visible, .mode:focus-visible { outline: 3px solid #e6b866; outline-offset: 2px; }
+    button.function { background: var(--key-alt); color: #155e5b; font-size: .9rem; }
+    button.operator { color: #155e5b; }
+    button.clear { color: #b63a4a; }
+    button.equals { background: var(--brand); color: white; }
+    button.equals:hover { background: #0c5351; }
+    .hint { margin: 14px 3px 0; color: var(--muted); font-size: .78rem; text-align: center; }
+    @media (max-width: 360px) {
+      .calculator { padding: 15px; }
+      .keys { gap: 7px; }
+      button.key { min-height: 48px; font-size: .92rem; }
+      button.function { font-size: .82rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator" aria-label="Scientific calculator">
+    <div class="heading">
+      <h1>Scientific calculator</h1>
+      <button class="mode" id="angle-mode" type="button" aria-label="Angle mode: degrees">DEG</button>
+    </div>
+    <section class="screen" aria-label="Calculator display" aria-live="polite">
+      <div class="expression" id="expression-display">&nbsp;</div>
+      <div class="result" id="result-display">0</div>
+    </section>
+    <div class="keys" id="keys">
+      <button class="key function" data-insert="sin(">sin</button>
+      <button class="key function" data-insert="cos(">cos</button>
+      <button class="key function" data-insert="tan(">tan</button>
+      <button class="key function" data-insert="sqrt(">√</button>
+      <button class="key clear" data-action="clear">AC</button>
+
+      <button class="key function" data-insert="asin(">sin⁻¹</button>
+      <button class="key function" data-insert="acos(">cos⁻¹</button>
+      <button class="key function" data-insert="atan(">tan⁻¹</button>
+      <button class="key function" data-insert="^2">x²</button>
+      <button class="key clear" data-action="backspace" aria-label="Delete last character">⌫</button>
+
+      <button class="key function" data-insert="log(">log</button>
+      <button class="key function" data-insert="ln(">ln</button>
+      <button class="key function" data-insert="exp(">eˣ</button>
+      <button class="key function" data-insert="^">xʸ</button>
+      <button class="key operator" data-insert="/">÷</button>
+
+      <button class="key function" data-insert="π">π</button>
+      <button class="key function" data-insert="e">e</button>
+      <button class="key" data-insert="(">(</button>
+      <button class="key" data-insert=")">)</button>
+      <button class="key operator" data-insert="*">×</button>
+
+      <button class="key" data-insert="7">7</button>
+      <button class="key" data-insert="8">8</button>
+      <button class="key" data-insert="9">9</button>
+      <button class="key operator" data-insert="%">mod</button>
+      <button class="key operator" data-insert="-">−</button>
+
+      <button class="key" data-insert="4">4</button>
+      <button class="key" data-insert="5">5</button>
+      <button class="key" data-insert="6">6</button>
+      <button class="key operator" data-insert="!">!</button>
+      <button class="key operator" data-insert="+">+</button>
+
+      <button class="key" data-insert="1">1</button>
+      <button class="key" data-insert="2">2</button>
+      <button class="key" data-insert="3">3</button>
+      <button class="key" data-insert=".">.</button>
+      <button class="key equals" data-action="equals">=</button>
+
+      <button class="key" data-insert="0" style="grid-column: span 2">0</button>
+      <button class="key" data-insert="00">00</button>
+      <button class="key" data-insert="Ans">Ans</button>
+      <button class="key operator" data-action="sign">±</button>
+    </div>
+    <p class="hint">Keyboard supported · ! means factorial · mod means remainder</p>
+  </main>
+  <script>
+    const expressionDisplay = document.getElementById('expression-display');
+    const resultDisplay = document.getElementById('result-display');
+    const keys = document.getElementById('keys');
+    const angleModeButton = document.getElementById('angle-mode');
+    let expression = '';
+    let answer = 0;
+    let degrees = true;
+
+    function prettyExpression(value) {
+      return value.replaceAll('*', '×').replaceAll('/', '÷').replaceAll('π', 'π');
+    }
+
+    function render(result = null) {
+      expressionDisplay.textContent = expression ? prettyExpression(expression) : '\u00a0';
+      if (result !== null) resultDisplay.textContent = result;
+      else if (!expression) resultDisplay.textContent = '0';
+    }
+
+    function tokenize(source) {
+      const tokens = [];
+      let i = 0;
+      while (i < source.length) {
+        const rest = source.slice(i);
+        const number = rest.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i);
+        const name = rest.match(/^[a-zA-Z]+/);
+        if (/\s/.test(source[i])) { i++; continue; }
+        if (number) { tokens.push({ type: 'number', value: Number(number[0]) }); i += number[0].length; continue; }
+        if (name) { tokens.push({ type: 'name', value: name[0].toLowerCase() }); i += name[0].length; continue; }
+        if (source[i] === 'π') { tokens.push({ type: 'number', value: Math.PI }); i++; continue; }
+        if ('+-*/%^!()'.includes(source[i])) { tokens.push({ type: source[i], value: source[i] }); i++; continue; }
+        throw new Error('Invalid character');
+      }
+      return tokens;
+    }
+
+    function evaluate(source) {
+      const tokens = tokenize(source);
+      let position = 0;
+      const peek = () => tokens[position];
+      const take = (type) => {
+        if (peek()?.type !== type) throw new Error('Incomplete expression');
+        return tokens[position++];
+      };
+      const factorial = (n) => {
+        if (!Number.isInteger(n) || n < 0 || n > 170) throw new Error('Factorial needs an integer from 0 to 170');
+        let value = 1;
+        for (let k = 2; k <= n; k++) value *= k;
+        return value;
+      };
+      const functions = {
+        sin: (x) => Math.sin(degrees ? x * Math.PI / 180 : x),
+        cos: (x) => Math.cos(degrees ? x * Math.PI / 180 : x),
+        tan: (x) => Math.tan(degrees ? x * Math.PI / 180 : x),
+        asin: (x) => degrees ? Math.asin(x) * 180 / Math.PI : Math.asin(x),
+        acos: (x) => degrees ? Math.acos(x) * 180 / Math.PI : Math.acos(x),
+        atan: (x) => degrees ? Math.atan(x) * 180 / Math.PI : Math.atan(x),
+        sqrt: Math.sqrt,
+        log: Math.log10,
+        ln: Math.log,
+        exp: Math.exp
+      };
+
+      function primary() {
+        const token = peek();
+        if (!token) throw new Error('Incomplete expression');
+        if (token.type === 'number') { position++; return token.value; }
+        if (token.type === '(') {
+          position++;
+          const value = addSub();
+          take(')');
+          return value;
+        }
+        if (token.type === 'name') {
+          position++;
+          if (token.value === 'pi') return Math.PI;
+          if (token.value === 'e') return Math.E;
+          if (token.value === 'ans') return answer;
+          if (!functions[token.value]) throw new Error('Unknown function');
+          take('(');
+          const value = addSub();
+          take(')');
+          return functions[token.value](value);
+        }
+        throw new Error('Expected a number');
+      }
+      function postfix() {
+        let value = primary();
+        while (peek()?.type === '!') { position++; value = factorial(value); }
+        return value;
+      }
+      function power() {
+        const base = postfix();
+        if (peek()?.type === '^') { position++; return base ** unary(); }
+        return base;
+      }
+      function unary() {
+        if (peek()?.type === '+') { position++; return unary(); }
+        if (peek()?.type === '-') { position++; return -unary(); }
+        return power();
+      }
+      function multiplyDivide() {
+        let value = unary();
+        while (['*', '/', '%'].includes(peek()?.type)) {
+          const op = tokens[position++].type;
+          const right = unary();
+          if ((op === '/' || op === '%') && right === 0) throw new Error('Cannot divide by zero');
+          value = op === '*' ? value * right : op === '/' ? value / right : value % right;
+        }
+        return value;
+      }
+      function addSub() {
+        let value = multiplyDivide();
+        while (peek()?.type === '+' || peek()?.type === '-') {
+          const op = tokens[position++].type;
+          const right = multiplyDivide();
+          value = op === '+' ? value + right : value - right;
+        }
+        return value;
+      }
+
+      if (!tokens.length) throw new Error('Enter an expression');
+      const result = addSub();
+      if (position !== tokens.length) throw new Error('Check the expression');
+      if (!Number.isFinite(result)) throw new Error('Result is outside the valid range');
+      return result;
+    }
+
+    function calculate() {
+      if (!expression) return;
+      try {
+        const value = evaluate(expression);
+        answer = value;
+        const rounded = Number(value.toPrecision(12));
+        render(String(rounded));
+        expression = String(rounded);
+      } catch (error) {
+        resultDisplay.textContent = error.message || 'Error';
+      }
+    }
+
+    function insert(value) {
+      if (resultDisplay.textContent !== '0' && expression === '') expression = '';
+      expression += value;
+      render();
+    }
+
+    keys.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.insert !== undefined) insert(button.dataset.insert);
+      if (button.dataset.action === 'clear') { expression = ''; render(); }
+      if (button.dataset.action === 'backspace') { expression = expression.slice(0, -1); render(); }
+      if (button.dataset.action === 'equals') calculate();
+      if (button.dataset.action === 'sign') {
+        expression = expression ? `-(${expression})` : '-';
+        render();
+      }
+    });
+
+    angleModeButton.addEventListener('click', () => {
+      degrees = !degrees;
+      angleModeButton.textContent = degrees ? 'DEG' : 'RAD';
+      angleModeButton.setAttribute('aria-label', `Angle mode: ${degrees ? 'degrees' : 'radians'}`);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (/^[0-9.+\-*/%^!()]$/.test(event.key)) insert(event.key);
+      else if (event.key.toLowerCase() === 'p') insert('π');
+      else if (event.key === 'Enter' || event.key === '=') { event.preventDefault(); calculate(); }
+      else if (event.key === 'Backspace') { expression = expression.slice(0, -1); render(); }
+      else if (event.key === 'Escape') { expression = ''; render(); }
+    });
+  </script>
+</body>
+</html>
